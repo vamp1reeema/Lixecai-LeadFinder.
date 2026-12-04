@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Test lead filters
-        run: python -m unittest -v test_filters.py
+        run: python -m unittest -v test_filters.py test_dedup.py
       - name: Restore scanner state
         uses: actions/cache@v4
         with:
