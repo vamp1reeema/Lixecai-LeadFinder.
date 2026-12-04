@@ -20,4 +20,4 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Run filter tests
-        run: python -m unittest -v test_filters.py
+        run: python -m unittest -v test_filters.py test_dedup.py
