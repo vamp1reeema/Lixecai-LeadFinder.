@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 
 from config import BOT_TOKEN, BOT_CHAT_ID, SETTINGS
 from database import connect, get_last_id, set_last_id
+from dedup import content_fingerprint, ensure_content_dedup_table, remember_sent_content, was_content_sent
 from filters import classify_lead_risks, find_keyword, lead_rejection_reason
 from notifier import send_lead, send_status
 
@@ -120,8 +121,10 @@ def log_page_diagnostics(page, source, content_type, final_url, redirect_chain):
         logging.info("Фрагмент ответа %s: %r", source, excerpt or page[:350])
 
 
-async def scan_source(http, conn, source, test_mode=False):
+async def scan_source(http, conn, source, test_mode=False, seen_content=None):
     stats = {"checked": 0, "leads": 0, "errors": 0, "matches": 0}
+    if seen_content is None:
+        seen_content = set()
     if not isinstance(source, str) or not SOURCE_RE.fullmatch(source):
         logging.warning("Пропущен некорректный username источника: %r", source)
         stats["errors"] += 1
@@ -171,8 +174,18 @@ async def scan_source(http, conn, source, test_mode=False):
                 source, message_id, keyword, rejection_reason or "пропущено фильтром", message_text[:240]
             )
         if keyword and not is_spam:
-            if test_mode:
-                # Dry-run: count eligible leads, but never send duplicate Telegram alerts.
+            fingerprint = content_fingerprint(message_text)
+            already_seen_this_run = fingerprint in seen_content
+            already_sent = not test_mode and was_content_sent(conn, message_text)
+            if already_seen_this_run or already_sent:
+                logging.info(
+                    "%s Дубль пропущен: %s/%s — точный текст уже встречался/отправлялся",
+                    "ТЕСТ:" if test_mode else "",
+                    source, message_id,
+                )
+            elif test_mode:
+                # Dry-run deduplicates within this run but never changes persistent state.
+                seen_content.add(fingerprint)
                 stats["leads"] += 1
                 logging.info(
                     "ТЕСТ: подходящая заявка (НЕ ОТПРАВЛЯЮ): %s/%s keyword=%r text=%r",
@@ -184,6 +197,8 @@ async def scan_source(http, conn, source, test_mode=False):
                         http, BOT_TOKEN, BOT_CHAT_ID, source, message_id, message_text, keyword,
                         risk_labels=classify_lead_risks(message_text)
                     )
+                    remember_sent_content(conn, message_text, source, message_id)
+                    seen_content.add(fingerprint)
                     stats["leads"] += 1
                     logging.info("Уведомление отправлено: %s/%s", source, message_id)
                 except Exception:
@@ -199,6 +214,7 @@ async def scan_source(http, conn, source, test_mode=False):
 async def run():
     test_mode = os.getenv("TEST_MODE", "").strip().lower() in ("1", "true", "yes", "on")
     conn = connect()
+    ensure_content_dedup_table(conn)
     timeout = aiohttp.ClientTimeout(total=30)
     headers = {
         "User-Agent": (
@@ -214,9 +230,12 @@ async def run():
             logging.info("Публичных источников в списке: %s", len(sources))
             logging.info("РЕЖИМ: %s", "ТЕСТОВЫЙ (база не изменяется)" if test_mode else "ОБЫЧНЫЙ")
             total = {"checked": 0, "leads": 0, "errors": 0, "matches": 0}
+            seen_content = set()
             for source in sources:
                 try:
-                    result = await scan_source(http, conn, source, test_mode=test_mode)
+                    result = await scan_source(
+                        http, conn, source, test_mode=test_mode, seen_content=seen_content
+                    )
                     for key in total:
                         total[key] += result[key]
                 except Exception:
