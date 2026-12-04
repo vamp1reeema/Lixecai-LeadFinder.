@@ -113,6 +113,32 @@ class LeadFilterTests(unittest.TestCase):
         text = "Нужен Telegram-бот для записи клиентов. Бюджет обсудим."
         self.assertIsNone(lead_rejection_reason(text, IGNORE))
 
+    def test_rejects_ai_agent_promo_with_work_word_not_bot_request(self):
+        text = (
+            "Думаете, чтобы зарабатывать на ИИ-агентах, нужно быть программистом и учить код? "
+            "Не нужно. Агенту ставят задачу обычными словами, текстом или голосом. "
+            "Код и английский знать не надо. А работа, которую делают с агентами, "
+            "бизнесу нужна постоянно."
+        )
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "нет явного намерения заказать услугу",
+        )
+
+    def test_rejects_negated_website_need_in_ai_agent_promo(self):
+        text = (
+            "Думаете, чтобы зарабатывать на ИИ-агентах, нужно быть программистом? "
+            "Агенту ставят задачу обычными словами. Для такой работы не нужен сайт."
+        )
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "нет явного намерения заказать услугу",
+        )
+
+    def test_accepts_positive_bot_request_after_negated_site_mention(self):
+        text = "Для проекта не нужен сайт, но нужен Telegram-бот для записи клиентов."
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
     def test_keyword_detection_is_case_insensitive(self):
         self.assertEqual(find_keyword("НУЖЕН САЙТ для проекта", ["нужен сайт"]), "нужен сайт")
 

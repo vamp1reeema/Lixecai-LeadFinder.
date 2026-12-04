@@ -91,9 +91,9 @@ COMPLEX_SCOPE_PATTERNS = [
 # A request must be about the service we provide, not merely mention it
 # somewhere in a post about hiring a marketer or promoting another product.
 SERVICE_TERMS = (
-    r"(?:сайт\w*|лендинг\w*|веб[- ]?сайт\w*|"
+    r"\b(?:сайт\w*|лендинг\w*|веб[- ]?сайт\w*|"
     r"телеграм[- ]?бот\w*|telegram[- ]?бот\w*|бот\w*|"
-    r"автоматизац\w*)"
+    r"автоматизац\w*)\b"
 )
 
 BUYER_INTENT_PATTERNS = [
@@ -125,6 +125,14 @@ def _has_service_buyer_intent(text):
         for pattern in BUYER_INTENT_PATTERNS:
             for intent_match in re.finditer(pattern, sentence, re.IGNORECASE):
                 for service_match in service_matches:
+                    # Do not treat a negated mention (e.g. "не нужен сайт")
+                    # as evidence that the author wants to order that service.
+                    before_service = sentence[max(0, service_match.start() - 48):service_match.start()]
+                    if re.search(
+                        r"\bне\s+(?:(?:мне|нам)\s+)?(?:нужен|нужна|нужно|нужны|требуется|требуются|надо)\s+(?:ни\s+)?$",
+                        before_service,
+                    ):
+                        continue
                     distance = max(
                         0,
                         service_match.start() - intent_match.end(),
