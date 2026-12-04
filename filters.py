@@ -129,7 +129,7 @@ def _has_service_buyer_intent(text):
                     # as evidence that the author wants to order that service.
                     before_service = sentence[max(0, service_match.start() - 48):service_match.start()]
                     if re.search(
-                        r"\\bне\\s+(?:(?:мне|нам)\\s+)?(?:нужен|нужна|нужно|нужны|требуется|требуются|надо)\\s+(?:ни\\s+)?$",
+                        r"\bне\s+(?:(?:мне|нам)\s+)?(?:нужен|нужна|нужно|нужны|требуется|требуются|надо)\s+(?:ни\s+)?$",
                         before_service,
                     ):
                         continue
