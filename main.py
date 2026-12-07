@@ -35,13 +35,19 @@ def extract_messages(page_html, source):
     return sorted(unique.items(), key=lambda x: x[0])
 
 
-async def fetch_source_messages(http, source, limit):
-    """Fetch several Telegram preview pages so busy channels do not lose posts."""
+async def fetch_source_messages(http, source, limit, last_id=0):
+    """Fetch new posts, paging backwards until the saved cursor is reached.
+
+    On a first scan (last_id=0), keep the bounded initial window. On later
+    scans, do not cap the backlog: continue paging until the previous cursor
+    is present, so a busy channel or missed scheduled run cannot create a gap.
+    """
     collected = {}
     before = None
-    page_count = max(1, min(5, (limit + 19) // 20 + 1))
+    page_number = 0
+    initial_page_count = max(1, min(5, (limit + 19) // 20 + 1))
 
-    for page_number in range(page_count):
+    while True:
         url = f"https://t.me/s/{source}"
         if before is not None:
             url += f"?before={before}"
@@ -76,12 +82,22 @@ async def fetch_source_messages(http, source, limit):
         oldest_id = min(message_id for message_id, _ in page_messages)
         if len(collected) == previous_count or oldest_id <= 1:
             break
-        before = oldest_id
 
-        if len(collected) >= limit:
+        # A known cursor means we must keep paging until we reach it.
+        if last_id and oldest_id <= last_id:
             break
 
-    return sorted(collected.items(), key=lambda item: item[0])[-limit:]
+        # First-time setup intentionally reads only the latest window.
+        if not last_id and len(collected) >= limit:
+            break
+
+        before = oldest_id
+        page_number += 1
+
+    messages = sorted(collected.items(), key=lambda item: item[0])
+    if last_id:
+        return [item for item in messages if item[0] > last_id]
+    return messages[-limit:]
 
 
 def log_page_diagnostics(page, source, content_type, final_url, redirect_chain):
@@ -132,7 +148,7 @@ async def scan_source(http, conn, source, test_mode=False, seen_content=None):
 
     limit = max(1, int(SETTINGS.get("scan_limit_per_source", 40)))
     try:
-        messages = await fetch_source_messages(http, source, limit)
+        last_id = get_last_id(conn, source)\n        messages = await fetch_source_messages(http, source, limit, last_id)
     except Exception:
         logging.exception("Не удалось получить публикации источника %s", source)
         stats["errors"] += 1
@@ -154,7 +170,7 @@ async def scan_source(http, conn, source, test_mode=False, seen_content=None):
         logging.info("ТЕСТ: %s — повторно проверяем последние %s постов без изменения базы",
                      source, len(selected_messages))
     else:
-        selected_messages = [m for m in messages if m[0] > last_id][-limit:]
+        selected_messages = messages
         logging.info("Источник %s: новых постов для проверки: %s",
                      source, len(selected_messages))
 
