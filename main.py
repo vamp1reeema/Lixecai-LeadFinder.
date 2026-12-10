@@ -148,7 +148,8 @@ async def scan_source(http, conn, source, test_mode=False, seen_content=None):
 
     limit = max(1, int(SETTINGS.get("scan_limit_per_source", 40)))
     try:
-        last_id = get_last_id(conn, source)\n        messages = await fetch_source_messages(\n            http, source, limit, 0 if test_mode else last_id\n        )
+        last_id = get_last_id(conn, source)
+        messages = await fetch_source_messages(\n            http, source, limit, 0 if test_mode else last_id\n        )
     except Exception:
         logging.exception("Не удалось получить публикации источника %s", source)
         stats["errors"] += 1
