@@ -733,3 +733,10 @@ CI:
 - Доступный GitHub connector в этой сессии позволяет читать workflow и логи, но не предоставляет операции для чтения/изменения repository Actions settings или запуска workflow_dispatch. Поэтому настройка Actions на уровне репозитория не подтверждена.
 - Production scanner вручную не запускался: он может отправить реальные Telegram-уведомления и изменить SQLite state.
 - Следующий шаг: дождаться scheduled run на исправленном SHA. Если расписание продолжит не срабатывать, владелец должен проверить GitHub → Settings → Actions → General, что Actions разрешены для репозитория; затем проверить логи первого scheduled run.
+
+
+## 2026-12-11: second scanner syntax failure found and fixed
+- After the earlier fix, the scheduled scanner ran again as workflow run 48702740871 (2026-12-11 03:02 UTC) and failed in `Run scanner`; all 62 tests passed.
+- The log showed another literal backslash-n sequence in `main.py` at the call to `fetch_source_messages` (line 152), causing the same SyntaxError.
+- Fixed the remaining escaped newline and committed `main.py` as `aee460e542346ab21b06a7ee74c55bd49c2bac04` (message: Fix remaining scanner newline escape).
+- Next: verify push CI, then wait for a scheduled production run and inspect its scanner result. Do not manually trigger production scanning because it can send real Telegram notifications and change SQLite state.
