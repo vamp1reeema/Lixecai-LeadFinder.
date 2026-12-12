@@ -740,3 +740,14 @@ CI:
 - The log showed another literal backslash-n sequence in `main.py` at the call to `fetch_source_messages` (line 152), causing the same SyntaxError.
 - Fixed the remaining escaped newline and committed `main.py` as `aee460e542346ab21b06a7ee74c55bd49c2bac04` (message: Fix remaining scanner newline escape).
 - Next: verify push CI, then wait for a scheduled production run and inspect its scanner result. Do not manually trigger production scanning because it can send real Telegram notifications and change SQLite state.
+
+
+## 2026-12-12 — анализ успешных scheduled runs и исправление статистики
+- Проверены scheduled runs #48856070343 (2026-12-11 19:14 UTC) и #48961411298 (2026-12-12 10:07 UTC): оба workflow/job/шага Run scanner завершились SUCCESS на актуальном коде.
+- Run #48856070343: проверено 342 публикации, 7 совпадений по ключам, 0 отправок, 14 ошибок в старой статистике.
+- Run #48961411298: проверено 23 публикации, 2 совпадения, 0 отправок, 34 ошибки в старой статистике.
+- Анализ логов показал, что пустой список новых постов по сохранённому cursor ошибочно учитывался как ошибка. Это нормальное состояние простоя, а не ошибка загрузки.
+- Исправлено в main.py: отсутствие новых публикаций теперь логируется как INFO и не увеличивает счётчик ошибок. Реальные исключения HTTP/парсинга по-прежнему учитываются как ошибки.
+- Коммит исправления: 1e4cbb369d49d31b57be07876313616f90a7a356 (Treat sources without new posts as normal).
+- В последнем запуске две найденные по ключам публикации были отклонены фильтрами: одна явно помечена как вакансия, вторая содержит стоп-слово «крипто». Никаких лидов не отправлено. Фильтры пока не ослаблялись: сначала нужен безопасный TEST_MODE-разбор реальных публикаций, чтобы не начать отправлять вакансии/саморекламу.
+- Следующий шаг: проверить push CI, затем следующий scheduled run. После него отдельно исследовать реальные совпадения/отклонения и при необходимости улучшить релевантность ключевых фраз. Не запускать production scanner вручную; TEST_MODE допустим, так как не отправляет лиды и не меняет cursor.
