@@ -157,8 +157,8 @@ async def scan_source(http, conn, source, test_mode=False, seen_content=None):
         stats["errors"] += 1
         return stats
     if not messages:
-        logging.warning("Для %s не извлечено ни одного поста", source)
-        stats["errors"] += 1
+        # No new posts since the saved cursor is a normal idle state, not an error.
+        logging.info("Для %s новых публикаций нет", source)
         return stats
 
     logging.info(
