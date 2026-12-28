@@ -876,3 +876,10 @@ CI:
 - `systemctl status leadfinder.service --no-pager` показывает: unit загружен из `/etc/systemd/system/leadfinder.service`, состояние `inactive (dead)`, тип unit отображается как `static`.
 - Это ожидаемо: oneshot-служба создана, но не запускалась. Статус не подтверждает запуск сканера.
 - GitHub Actions остаётся активным; переключение на VPS не выполнялось.
+
+
+### VPS — создан leadfinder.timer (2026-12-28)
+
+- Создан файл `/etc/systemd/system/leadfinder.timer` с расписанием `OnCalendar=*-*-* *:*:00` (каждую минуту), `AccuracySec=1s`, `Persistent=true` и привязкой к `leadfinder.service`.
+- Команда создания файла завершилась без вывода; это ожидаемо для перенаправления через `cat`.
+- Таймер ещё не проверен, не включён и не запущен. GitHub Actions остаётся активным; сканер не запускался.
