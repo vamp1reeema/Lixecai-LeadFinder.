@@ -969,3 +969,12 @@ CI:
 - Проверен export run `52252600985` (08:00:37Z): он восстановил именно cache key `leadfinder-state-main-52209517023`, затем проверил и выгрузил `state.sqlite` как artifact `18033320213`.
 - Следовательно, уже перенесённый на VPS artifact — актуальное состояние последнего успешного планового запуска на момент экспорта. В логах размер файла 28K; на VPS integrity check `ok`, таблицы: source_state 45, app_state 1, sent_lead_content 10.
 - Более поздних запусков `.github/workflows/scanner.yml` в первых 100 запусках не обнаружено; расписание GitHub Actions пока не отключено, VPS timer пока не включён.
+
+
+### Переключение расписания GitHub Actions на VPS (2026-12-28)
+
+- По явному подтверждению пользователя начат production cutover.
+- В `.github/workflows/scanner.yml` удалён только блок `schedule` (cron `2-59/5 * * * *`); `workflow_dispatch` оставлен для ручных запусков.
+- Commit: `401cc0e1c25b3516c6e501e5ba984808e5ca3b42`.
+- Повторная проверка через GitHub API: `workflow_dispatch` присутствует, `schedule` отсутствует; активных/ожидающих запусков scanner workflow нет.
+- VPS timer ещё не включён; следующий шаг — обновить checkout на VPS, проверить units и включить timer.
