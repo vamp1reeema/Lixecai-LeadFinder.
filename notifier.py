@@ -15,7 +15,7 @@ async def send_status(
            else f"Заявок отправлено: <b>{leads}</b>\n")
         + f"Ошибок источников/отправки: <b>{errors}</b>\n"
         + ("Тестовый режим не отправляет заявки и не меняет базу обработанных постов.\n" if test_mode else "")
-        + ("Новых совпадений пока нет." if matches == 0 else "Совпадения перечислены выше.")
+
     )
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     async with session.post(url, json={
