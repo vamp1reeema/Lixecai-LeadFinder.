@@ -978,3 +978,11 @@ CI:
 - Commit: `401cc0e1c25b3516c6e501e5ba984808e5ca3b42`.
 - Повторная проверка через GitHub API: `workflow_dispatch` присутствует, `schedule` отсутствует; активных/ожидающих запусков scanner workflow нет.
 - VPS timer ещё не включён; следующий шаг — обновить checkout на VPS, проверить units и включить timer.
+
+
+### VPS — получено обновление после отключения GitHub cron (2026-12-28)
+
+- Пользователь выполнил `git pull origin main` в `~/Lixecai-LeadFinder.`.
+- Fast-forward с `7a23ae3` до `781e1ea`; обновлены только `.github/workflows/scanner.yml` и `CONTEXT.md`.
+- На VPS теперь присутствует workflow без schedule-триггера; ручной `workflow_dispatch` сохранён.
+- Следующий шаг — проверить локальный HEAD и состояние systemd timer перед его включением.
