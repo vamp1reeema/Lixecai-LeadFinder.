@@ -986,3 +986,10 @@ CI:
 - Fast-forward с `7a23ae3` до `781e1ea`; обновлены только `.github/workflows/scanner.yml` и `CONTEXT.md`.
 - На VPS теперь присутствует workflow без schedule-триггера; ручной `workflow_dispatch` сохранён.
 - Следующий шаг — проверить локальный HEAD и состояние systemd timer перед его включением.
+
+
+### VPS — проверка состояния перед включением таймера (2026-12-28)
+
+- После `git pull origin main` рабочая копия VPS успешно обновлена с `7a23ae3` до `781e1ea`.
+- `git status --short` показал только ожидаемые неотслеживаемые локальные элементы: `.venv/`, `__pycache__/` и `state.sqlite`; отслеживаемых изменений не показано. Базу данных не трогали.
+- `systemctl is-enabled leadfinder.timer` вернул `disabled`; `systemctl is-active leadfinder.timer` вернул `inactive`. Таймер пока не включён, сканер не запускался.
