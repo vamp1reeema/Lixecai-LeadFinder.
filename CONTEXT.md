@@ -781,3 +781,14 @@ CI:
 - Последние scheduled runs на коммите `a07c55c` проверены: run IDs 52209517023, 52183950774, 52157946636; все завершены успешно. У run 52209517023 нет workflow artifacts. Это не означает отсутствия cache.
 - По разрешению пользователя добавлен ручной workflow `.github/workflows/export-state.yml` (commit `12f8cc21c990e8098dfe3cd1be2ef2e48e1ef6f5`). Он использует `actions/cache/restore@v4` с restore prefix `leadfinder-state-main-`, проверяет наличие непустого `state.sqlite` и загружает его как artifact `leadfinder-state` на 7 дней. Используется restore-only action, чтобы не сохранять/перезаписывать cache.
 - Следующий шаг: вручную запустить workflow **Export LeadFinder state** в GitHub Actions, скачать artifact, безопасно передать SQLite на VPS. Не запускать production scanner и не отключать исходный workflow до полной проверки переноса.
+
+
+### Перенос SQLite на VPS — база восстановлена и проверена (2026-12-28)
+
+- Пользователь загрузил экспортированный GitHub Actions artifact на VPS в /tmp; архив содержит единственный файл state.sqlite размером 28 672 байта.
+- Архив распакован в /root/Lixecai-LeadFinder./state.sqlite.
+- Выполнена проверка Python sqlite3: PRAGMA integrity_check вернул ok.
+- В базе обнаружены таблицы: source_state, app_state, sent_lead_content. Это подтверждает, что файл читается и содержит ожидаемые таблицы состояния и дедупликации.
+- Важно: это проверка целостности SQLite и наличия таблиц; значения курсоров/содержимое записей отдельно пока не сверялись.
+- Сканер не запускался. GitHub Actions workflow пока не отключён. Не запускать VPS production scanner до завершения подготовки и согласованного переключения.
+- Следующие шаги: обновить VPS-клон до актуального main (сначала проверить незакоммиченные изменения/файлы), затем создать venv и установить зависимости, безопасно настроить секреты в env-файле с правами 600, проверить настройки и подготовить systemd service/timer. Перед включением VPS расписания согласовать остановку GitHub schedule, чтобы не было двух production-сканеров одновременно.
