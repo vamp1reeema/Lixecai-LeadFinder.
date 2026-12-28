@@ -1055,3 +1055,12 @@ CI:
 - Коммиты кода: database.py `887707daa8fb569b74e774d8ede30443db05b6f4`; notifier.py `a780cba59872f301de4d2b47ce4f90285481b79c`; main.py `b960cc79e2cfad1b2995971c96d36172b3236e81`; hourly_report.py `f1261997b9c7fd465d374790fa586107d1bde5ae`.
 - Код пока только внесён в GitHub; на VPS ещё не получен и не проверен. Существующий минутный timer продолжает работать по прежнему коду до безопасного обновления.
 - Следующие шаги: кратко приостановить timer, обновить VPS через git pull, выполнить синтаксическую проверку и unit-тесты без запуска сканера; затем настроить отдельные systemd service/timer для часового отчёта и снова включить минутный timer.
+
+
+## Hourly reporting deployment (2026-12-28)
+- Added and validated systemd units `leadfinder-hourly.service` and `leadfinder-hourly.timer` on the Fornex VPS.
+- Re-enabled both `leadfinder.timer` and `leadfinder-hourly.timer`; `systemctl is-active` returned `active` for both.
+- Verified timer schedule with `systemctl list-timers --all | grep leadfinder`: minute scanner next scheduled at 09:23:00 UTC (previous trigger 09:22:04 UTC); hourly report next scheduled at 10:00:00 UTC.
+- Hourly report timer uses `OnCalendar=hourly`, `Persistent=true`; reports are based on accumulated UTC-hour counters and do not scan sources or resend leads.
+- Python compilation succeeded and 62 existing unit tests passed before enabling timers.
+- No secrets or bot credentials are stored in this context.
