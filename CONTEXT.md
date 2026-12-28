@@ -849,3 +849,10 @@ CI:
 - На VPS команда `command -v flock` вернула `/usr/bin/flock`.
 - Утилита доступна для блокировки параллельных запусков LeadFinder.
 - Проверка не запускала сканер, не обращалась к Telegram и не меняла SQLite.
+
+
+### VPS — создан unit-файл systemd (2026-12-28)
+
+- Создан `/etc/systemd/system/leadfinder.service` как `Type=oneshot`; запускает Python-сканер через `/usr/bin/flock -n /run/lock/leadfinder.lock`.
+- Настроены рабочая директория, `EnvironmentFile=/etc/leadfinder/leadfinder.env`, базовые ограничения systemd и доступ на запись к каталогу проекта.
+- Файл создан, но unit ещё не проверен systemd, не включён и не запущен. GitHub Actions остаётся активным; сканер не запускался.
