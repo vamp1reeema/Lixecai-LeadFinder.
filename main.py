@@ -9,7 +9,7 @@ from config import BOT_TOKEN, BOT_CHAT_ID, SETTINGS
 from database import connect, get_last_id, set_last_id, add_hourly_stats
 from dedup import content_fingerprint, ensure_content_dedup_table, remember_sent_content, was_content_sent
 from filters import classify_lead_risks, find_keyword, lead_rejection_reason
-from notifier import send_lead, send_status
+from notifier import send_lead
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 SOURCE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]{4,31}$")
@@ -276,18 +276,6 @@ async def run():
                     conn, total["checked"], total["matches"],
                     total["leads"], total["errors"]
                 )
-            try:
-                await send_status(
-                    http, BOT_TOKEN, BOT_CHAT_ID, len(sources),
-                    total["checked"], total["leads"], total["errors"],
-                    test_mode=test_mode, matches=total["matches"]
-                )
-                logging.info("Отчёт о сканировании отправлен в Telegram")
-            except Exception:
-                logging.exception(
-                    "Не удалось отправить отчёт в Telegram. Проверь BOT_TOKEN и BOT_CHAT_ID."
-                )
-                raise
     finally:
         conn.close()
 
