@@ -863,3 +863,9 @@ CI:
 - Выполнен `systemd-analyze verify /etc/systemd/system/leadfinder.service`.
 - Ошибок в `leadfinder.service` команда не сообщила. Выведены только предупреждения об устаревшем `StandardOutput=syslog` и `StandardError=syslog` в стороннем системном unit-файле `/usr/lib/systemd/system/beadmin.service`; они не относятся к LeadFinder.
 - LeadFinder service не запускался и не включался; GitHub Actions остаётся активным.
+
+
+### VPS — systemd перечитал конфигурацию (2026-12-28)
+
+- Выполнен `systemctl daemon-reload`; команда завершилась без вывода и ошибок.
+- Это только перечитало unit-файлы. LeadFinder service не запускался и не включался; GitHub Actions остаётся активным.
