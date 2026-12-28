@@ -897,3 +897,10 @@ CI:
 - После `systemctl daemon-reload` выполнено `systemd-analyze calendar '*-*-* *:*:00'`.
 - Systemd нормализовал выражение как `*-*-* *:*:00`; ближайший запуск рассчитан на следующую минуту (вывод проверки: 36 секунд до события).
 - Проверка календаря не запускала службу. Таймер остаётся выключенным; GitHub Actions продолжает работать.
+
+
+### VPS — проверен статус установки unit-файлов (2026-12-28)
+
+- `systemctl list-unit-files leadfinder.service leadfinder.timer` показал `leadfinder.service static` и `leadfinder.timer disabled`.
+- Это ожидаемо: oneshot service запускается таймером и не обязан быть отдельно enabled; сам таймер пока отключён.
+- Никакой запуск не происходил. GitHub Actions остаётся активным.
