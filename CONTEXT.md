@@ -945,3 +945,10 @@ CI:
 - На VPS выполнен `python -m json.tool settings.json`; JSON корректен и успешно разобран.
 - В конфигурации 42 публичных источника, 20 ключевых фраз, `scan_limit_per_source=40`, 6 ignore-фраз и `min_message_length=20`.
 - Конфигурация только прочитана, не изменялась. Сканер не запускался; GitHub Actions остаётся активным.
+
+
+### VPS — повторно пройдены локальные тесты (2026-12-28)
+
+- На VPS в активном `.venv` выполнено `python -m unittest -v test_filters.py test_dedup.py`.
+- Результат: `Ran 62 tests in 0.041s`, `OK`.
+- Тесты не запускали основной сканер и не отправляли сообщения в Telegram. GitHub Actions остаётся активным.
