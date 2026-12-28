@@ -904,3 +904,9 @@ CI:
 - `systemctl list-unit-files leadfinder.service leadfinder.timer` показал `leadfinder.service static` и `leadfinder.timer disabled`.
 - Это ожидаемо: oneshot service запускается таймером и не обязан быть отдельно enabled; сам таймер пока отключён.
 - Никакой запуск не происходил. GitHub Actions остаётся активным.
+
+
+### VPS — просмотрены параметры сетевого сканирования (2026-12-28)
+
+- На VPS выполнен поиск параметров в `main.py`: лимит публикаций на источник берётся из `scan_limit_per_source` (строка 149); задан `aiohttp.ClientTimeout(total=30)` (строка 237); обход источников идёт циклом `for source in sources` (строка 253).
+- По одному grep нельзя точно определить реальную длительность прохода: нужно посмотреть окружающий код, включая обработку пагинации и запросов. Сканер не запускался; SQLite и Telegram не затрагивались.
