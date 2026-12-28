@@ -869,3 +869,10 @@ CI:
 
 - Выполнен `systemctl daemon-reload`; команда завершилась без вывода и ошибок.
 - Это только перечитало unit-файлы. LeadFinder service не запускался и не включался; GitHub Actions остаётся активным.
+
+
+### VPS — проверен статус leadfinder.service (2026-12-28)
+
+- `systemctl status leadfinder.service --no-pager` показывает: unit загружен из `/etc/systemd/system/leadfinder.service`, состояние `inactive (dead)`, тип unit отображается как `static`.
+- Это ожидаемо: oneshot-служба создана, но не запускалась. Статус не подтверждает запуск сканера.
+- GitHub Actions остаётся активным; переключение на VPS не выполнялось.
