@@ -12,7 +12,7 @@ async def send_status(
         f"Постов проверено: <b>{checked}</b>\n"
         f"Совпадений по ключевым словам: <b>{matches}</b>\n"
         + (f"Подходящих заявок найдено (без отправки): <b>{leads}</b>\n" if test_mode
-           else f"Потенциальных заявок отправлено: <b>{leads}</b>\n")
+           else f"Заявок отправлено: <b>{leads}</b>\n")
         + f"Ошибок источников/отправки: <b>{errors}</b>\n"
         + ("Тестовый режим не отправляет заявки и не меняет базу обработанных постов.\n" if test_mode else "")
         + ("Новых совпадений пока нет." if matches == 0 else "Совпадения перечислены выше.")
@@ -51,6 +51,38 @@ async def send_lead(session, token, chat_id, source, message_id, text, keyword, 
     async with session.post(url, json={
         "chat_id": chat_id,
         "text": "\n".join(lines),
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True
+    }) as response:
+        result = await response.json()
+        if response.status != 200 or not result.get("ok"):
+            raise RuntimeError(f"Telegram Bot API error: {result}")
+
+
+
+async def send_hourly_status(
+    session, token, chat_id, source_count, hour_start,
+    checked, matches, leads, errors
+):
+    from datetime import datetime, timedelta
+
+    start = datetime.strptime(hour_start, "%Y-%m-%dT%H:00:00Z")
+    end = start + timedelta(hours=1)
+    period = f"{start:%H:%M}–{end:%H:%M} UTC"
+    text = (
+        "🟢 Обычное сканирование\n"
+        "🟢 <b>Lixecai LeadFinder час завершен</b>\n"
+        f"Период: <b>{period}</b>\n"
+        f"Источников в настройках: <b>{source_count}</b>\n"
+        f"Постов проверено: <b>{checked}</b>\n"
+        f"Совпадений по ключевым словам: <b>{matches}</b>\n"
+        f"Потенциальных заявок отправлено: <b>{leads}</b>\n"
+        f"Ошибок источников/отправки: <b>{errors}</b>"
+    )
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    async with session.post(url, json={
+        "chat_id": chat_id,
+        "text": text,
         "parse_mode": "HTML",
         "disable_web_page_preview": True
     }) as response:
