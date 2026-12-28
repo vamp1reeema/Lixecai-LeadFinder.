@@ -856,3 +856,10 @@ CI:
 - Создан `/etc/systemd/system/leadfinder.service` как `Type=oneshot`; запускает Python-сканер через `/usr/bin/flock -n /run/lock/leadfinder.lock`.
 - Настроены рабочая директория, `EnvironmentFile=/etc/leadfinder/leadfinder.env`, базовые ограничения systemd и доступ на запись к каталогу проекта.
 - Файл создан, но unit ещё не проверен systemd, не включён и не запущен. GitHub Actions остаётся активным; сканер не запускался.
+
+
+### VPS — проверена конфигурация leadfinder.service (2026-12-28)
+
+- Выполнен `systemd-analyze verify /etc/systemd/system/leadfinder.service`.
+- Ошибок в `leadfinder.service` команда не сообщила. Выведены только предупреждения об устаревшем `StandardOutput=syslog` и `StandardError=syslog` в стороннем системном unit-файле `/usr/lib/systemd/system/beadmin.service`; они не относятся к LeadFinder.
+- LeadFinder service не запускался и не включался; GitHub Actions остаётся активным.
