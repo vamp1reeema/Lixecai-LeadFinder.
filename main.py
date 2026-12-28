@@ -6,7 +6,7 @@ import aiohttp
 from bs4 import BeautifulSoup
 
 from config import BOT_TOKEN, BOT_CHAT_ID, SETTINGS
-from database import connect, get_last_id, set_last_id
+from database import connect, get_last_id, set_last_id, add_hourly_stats
 from dedup import content_fingerprint, ensure_content_dedup_table, remember_sent_content, was_content_sent
 from filters import classify_lead_risks, find_keyword, lead_rejection_reason
 from notifier import send_lead, send_status
@@ -269,6 +269,10 @@ async def run():
                 "Итог сканирования: проверено=%s, совпадений по ключам=%s, "
                 "%s=%s, ошибок=%s",
                 total["checked"], total["matches"], lead_count_label,
+                total["leads"], total["errors"]
+            )
+            add_hourly_stats(
+                conn, total["checked"], total["matches"],
                 total["leads"], total["errors"]
             )
             try:
