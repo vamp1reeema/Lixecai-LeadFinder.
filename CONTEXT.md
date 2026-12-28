@@ -883,3 +883,10 @@ CI:
 - Создан файл `/etc/systemd/system/leadfinder.timer` с расписанием `OnCalendar=*-*-* *:*:00` (каждую минуту), `AccuracySec=1s`, `Persistent=true` и привязкой к `leadfinder.service`.
 - Команда создания файла завершилась без вывода; это ожидаемо для перенаправления через `cat`.
 - Таймер ещё не проверен, не включён и не запущен. GitHub Actions остаётся активным; сканер не запускался.
+
+
+### VPS — проверен leadfinder.timer (2026-12-28)
+
+- Выполнен `systemd-analyze verify /etc/systemd/system/leadfinder.timer`.
+- Ошибок в `leadfinder.timer` команда не сообщила. Появились только те же предупреждения стороннего unit-файла `beadmin.service` об устаревшем syslog.
+- Таймер ещё не включён и не запущен; GitHub Actions остаётся активным, сканер не запускался.
