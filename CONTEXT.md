@@ -993,3 +993,12 @@ CI:
 - После `git pull origin main` рабочая копия VPS успешно обновлена с `7a23ae3` до `781e1ea`.
 - `git status --short` показал только ожидаемые неотслеживаемые локальные элементы: `.venv/`, `__pycache__/` и `state.sqlite`; отслеживаемых изменений не показано. Базу данных не трогали.
 - `systemctl is-enabled leadfinder.timer` вернул `disabled`; `systemctl is-active leadfinder.timer` вернул `inactive`. Таймер пока не включён, сканер не запускался.
+
+
+### VPS — включён production-таймер LeadFinder (2026-12-28)
+
+- Пользователь подтвердил включение автоматического запуска.
+- На VPS успешно выполнена команда `systemctl enable --now leadfinder.timer`.
+- Systemd создал symlink `/etc/systemd/system/timers.target.wants/leadfinder.timer`; команда завершилась без ошибок.
+- Статус timer/service и результат первого прохода ещё не проверены; до проверки не заявлять, что первый скан прошёл успешно.
+- GitHub Actions schedule ранее удалён, ручной `workflow_dispatch` сохранён.
