@@ -1002,3 +1002,10 @@ CI:
 - Systemd создал symlink `/etc/systemd/system/timers.target.wants/leadfinder.timer`; команда завершилась без ошибок.
 - Статус timer/service и результат первого прохода ещё не проверены; до проверки не заявлять, что первый скан прошёл успешно.
 - GitHub Actions schedule ранее удалён, ручной `workflow_dispatch` сохранён.
+
+
+### VPS — подтверждён активный таймер (2026-12-28)
+
+- `systemctl status leadfinder.timer leadfinder.service --no-pager` показал `leadfinder.timer` как `active (waiting)`, `enabled`.
+- Следующий запуск был назначен на 08:58:00 UTC.
+- На момент проверки `leadfinder.service` был `inactive (dead)`; это ожидаемо до следующего тика, но результат первого production-прохода пока не подтверждён.
