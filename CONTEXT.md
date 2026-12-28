@@ -1064,3 +1064,13 @@ CI:
 - Hourly report timer uses `OnCalendar=hourly`, `Persistent=true`; reports are based on accumulated UTC-hour counters and do not scan sources or resend leads.
 - Python compilation succeeded and 62 existing unit tests passed before enabling timers.
 - No secrets or bot credentials are stored in this context.
+
+
+### Расширение списка Telegram-источников до 82 (2026-12-28)
+
+- По запросу пользователя список источников расширен с 62 до 82 (+20) в `settings.json`.
+- Добавлены: GetJob_IT, GetJob_Freelancer, theyseeku, theyseeku_it, distantsiya, zapwork, devops_jobs_feed, javascript_jobs_feed, mobiledevjob, r1job, joboneC, r1_Management_job, horseatremote, job_copywriter, myjobit, mobile_jobs, qa_jobs, uiux_jobs, projects_jobs, forproducts.
+- Подбор охватывает как разовые/проектные задачи, так и вакансии/удалённую работу в IT и смежных digital-направлениях. Часть источников широкая или ориентирована на отдельные специальности, поэтому возможен рост шума; текущие фильтры не менялись.
+- GitHub commit: 9e851da9377244b540f755b800497b50c25005c1.
+- VPS ещё не синхронизирован с этим изменением; проверка доступности всех новых лент самим сканером не выполнялась. Не запускать production scanner вручную. Следующий шаг — выполнить `git pull origin main` на VPS и проверить JSON/счётчик источников, не запуская сканер вручную.
+- Таймеры `leadfinder.timer` и `leadfinder-hourly.timer` ранее подтверждены активными; не отключать их для обычного `git pull`, если это не требуется.
