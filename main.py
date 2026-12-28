@@ -271,10 +271,11 @@ async def run():
                 total["checked"], total["matches"], lead_count_label,
                 total["leads"], total["errors"]
             )
-            add_hourly_stats(
-                conn, total["checked"], total["matches"],
-                total["leads"], total["errors"]
-            )
+            if not test_mode:
+                add_hourly_stats(
+                    conn, total["checked"], total["matches"],
+                    total["leads"], total["errors"]
+                )
             try:
                 await send_status(
                     http, BOT_TOKEN, BOT_CHAT_ID, len(sources),
