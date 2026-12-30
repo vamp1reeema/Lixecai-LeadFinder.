@@ -9,7 +9,8 @@ from config import BOT_TOKEN, BOT_CHAT_ID, SETTINGS
 from database import connect, get_last_id, set_last_id, add_hourly_stats
 from dedup import content_fingerprint, ensure_content_dedup_table, remember_sent_content, was_content_sent
 from filters import classify_lead_risks, find_keyword, lead_rejection_reason
-from notifier import send_lead
+from notifier import send_lead, send_external_lead
+from flru_source import fetch_flru_projects
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 SOURCE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]{4,31}$")
@@ -230,6 +231,56 @@ async def scan_source(http, conn, source, test_mode=False, seen_content=None):
     return stats
 
 
+async def scan_flru(http, conn, test_mode=False, seen_content=None):
+    """Scan public RSS; only projects explicitly marked 'для всех' are eligible."""
+    stats = {"checked": 0, "leads": 0, "errors": 0, "matches": 0}
+    if seen_content is None:
+        seen_content = set()
+    try:
+        projects = await fetch_flru_projects(http)
+    except Exception:
+        logging.exception("Не удалось получить RSS FL.ru")
+        stats["errors"] += 1
+        return stats
+
+    limit = max(1, int(SETTINGS.get("scan_limit_per_source", 40)))
+    projects = projects[:limit]
+    stats["checked"] = len(projects)
+    for project in reversed(projects):
+        title = project["title"]
+        if not re.search(r"для\\s+всех", title, re.IGNORECASE):
+            continue
+        text = (title + "\\n" + project["description"]).strip()
+        keyword = find_keyword(text, SETTINGS.get("keywords", []))
+        if not keyword:
+            continue
+        stats["matches"] += 1
+        if lead_rejection_reason(text, SETTINGS.get("ignore_words", [])):
+            continue
+        fingerprint = content_fingerprint(text)
+        if fingerprint in seen_content or (not test_mode and was_content_sent(conn, text)):
+            continue
+        if test_mode:
+            seen_content.add(fingerprint)
+            stats["leads"] += 1
+            logging.info("ТЕСТ FL.ru: подходящий бесплатный проект: %r %s", title, project["url"])
+            continue
+        try:
+            await send_external_lead(
+                http, BOT_TOKEN, BOT_CHAT_ID, "FL.ru", project["url"],
+                text, keyword, risk_labels=classify_lead_risks(text)
+            )
+            remember_sent_content(conn, text, "FL.ru", project["project_id"])
+            seen_content.add(fingerprint)
+            stats["leads"] += 1
+            logging.info("Уведомление FL.ru отправлено: %s", project["url"])
+        except Exception:
+            stats["errors"] += 1
+            logging.exception("Не удалось отправить заявку FL.ru")
+            break
+    return stats
+
+
 async def run():
     test_mode = os.getenv("TEST_MODE", "").strip().lower() in ("1", "true", "yes", "on")
     conn = connect()
@@ -260,6 +311,16 @@ async def run():
                 except Exception:
                     total["errors"] += 1
                     logging.exception("Ошибка при проверке источника %s", source)
+
+            try:
+                flru_result = await scan_flru(
+                    http, conn, test_mode=test_mode, seen_content=seen_content
+                )
+                for key in total:
+                    total[key] += flru_result[key]
+            except Exception:
+                total["errors"] += 1
+                logging.exception("Ошибка при проверке FL.ru")
 
             lead_count_label = (
                 "подходящих заявок (без отправки)" if test_mode
