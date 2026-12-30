@@ -112,7 +112,7 @@ async def send_external_lead(
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     async with session.post(url, json={
         "chat_id": chat_id,
-        "text": "\\n".join(lines),
+        "text": "\n".join(lines),
         "parse_mode": "HTML",
         "disable_web_page_preview": True
     }) as response:
