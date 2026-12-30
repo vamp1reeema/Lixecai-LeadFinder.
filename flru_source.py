@@ -1,9 +1,8 @@
-"""Public FL.ru RSS reader. Only projects marked as free to respond are emitted."""
+"""Public FL.ru RSS reader."""
 import re
 import xml.etree.ElementTree as ET
 
 FEED_URL = "https://www.fl.ru/rss/all.xml"
-PROJECT_ID_RE = re.compile(r"/projects/(\\d+)(?:/|$)")
 
 
 async def fetch_flru_projects(session):
@@ -20,7 +19,7 @@ async def fetch_flru_projects(session):
         title = (item.findtext("title") or "").strip()
         description = (item.findtext("description") or "").strip()
         link = (item.findtext("link") or "").strip()
-        match = PROJECT_ID_RE.search(link)
+        match = re.search(r"/projects/([0-9]+)", link)
         if not title or not link or not match:
             continue
         projects.append({
