@@ -9,6 +9,7 @@ FEEDS = (
     ("eTXT", "https://www.etxt.ru/rss/tasks/"),
     ("Freelancer.com", "https://www.freelancer.com/rss.xml"),
     ("WordPress Jobs", "https://jobs.wordpress.net/feed/"),
+    ("Codeur.com", "https://www.codeur.com/projects?format=rss"),
 )
 
 
