@@ -89,3 +89,33 @@ async def send_hourly_status(
         result = await response.json()
         if response.status != 200 or not result.get("ok"):
             raise RuntimeError(f"Telegram Bot API error: {result}")
+
+
+async def send_external_lead(
+    session, token, chat_id, source, link, text, keyword, risk_labels=None
+):
+    excerpt = text[:1200] + ("…" if len(text) > 1200 else "")
+    lines = [
+        "🔎 <b>Найдена потенциальная заявка</b>",
+        f"💬 <b>Источник:</b> {html.escape(source)}",
+        f"🎯 <b>Совпадение:</b> {html.escape(keyword)}",
+    ]
+    if risk_labels:
+        lines.extend(["", "<b>На что обратить внимание:</b>"])
+        lines.extend(html.escape(label) for label in risk_labels)
+    lines.extend([
+        "",
+        html.escape(excerpt),
+        "",
+        f'<a href="{html.escape(link, quote=True)}">Открыть проект</a>'
+    ])
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    async with session.post(url, json={
+        "chat_id": chat_id,
+        "text": "\\n".join(lines),
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True
+    }) as response:
+        result = await response.json()
+        if response.status != 200 or not result.get("ok"):
+            raise RuntimeError(f"Telegram Bot API error: {result}")
