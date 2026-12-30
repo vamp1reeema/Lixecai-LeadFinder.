@@ -281,6 +281,59 @@ async def scan_flru(http, conn, test_mode=False, seen_content=None):
     return stats
 
 
+async def scan_public_rss(http, conn, test_mode=False, seen_content=None):
+    """Scan public freelance RSS feeds without account/API credentials."""
+    from rss_sources import fetch_public_rss_projects
+
+    stats = {"checked": 0, "leads": 0, "errors": 0, "matches": 0}
+    if seen_content is None:
+        seen_content = set()
+    try:
+        projects = await fetch_public_rss_projects(http)
+    except Exception:
+        logging.exception("Не удалось получить публичные RSS-ленты")
+        stats["errors"] += 1
+        return stats
+
+    limit = max(1, int(SETTINGS.get("scan_limit_per_source", 40)))
+    for project in projects[:limit * 2]:
+        stats["checked"] += 1
+        text = (project["title"] + " " + project["description"]).strip()
+        keyword = find_keyword(text, SETTINGS.get("keywords", []))
+        if not keyword:
+            continue
+        stats["matches"] += 1
+        if lead_rejection_reason(text, SETTINGS.get("ignore_words", [])):
+            continue
+        fingerprint = content_fingerprint(text)
+        if fingerprint in seen_content or (not test_mode and was_content_sent(conn, text)):
+            continue
+        if test_mode:
+            seen_content.add(fingerprint)
+            stats["leads"] += 1
+            logging.info("ТЕСТ %s: подходящий проект %r %s",
+                         project["source"], project["title"], project["url"])
+            continue
+        try:
+            await send_external_lead(
+                http, BOT_TOKEN, BOT_CHAT_ID, project["source"],
+                project["url"], text, keyword,
+                risk_labels=classify_lead_risks(text)
+            )
+            remember_sent_content(
+                conn, text, project["source"], project["project_id"]
+            )
+            seen_content.add(fingerprint)
+            stats["leads"] += 1
+            logging.info("Уведомление %s отправлено: %s",
+                         project["source"], project["url"])
+        except Exception:
+            stats["errors"] += 1
+            logging.exception("Не удалось отправить заявку %s", project["source"])
+            break
+    return stats
+
+
 async def run():
     test_mode = os.getenv("TEST_MODE", "").strip().lower() in ("1", "true", "yes", "on")
     conn = connect()
@@ -321,6 +374,16 @@ async def run():
             except Exception:
                 total["errors"] += 1
                 logging.exception("Ошибка при проверке FL.ru")
+
+            try:
+                rss_result = await scan_public_rss(
+                    http, conn, test_mode=test_mode, seen_content=seen_content
+                )
+                for key in total:
+                    total[key] += rss_result[key]
+            except Exception:
+                total["errors"] += 1
+                logging.exception("Ошибка при проверке дополнительных RSS-источников")
 
             lead_count_label = (
                 "подходящих заявок (без отправки)" if test_mode
