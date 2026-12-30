@@ -248,7 +248,7 @@ async def scan_flru(http, conn, test_mode=False, seen_content=None):
     stats["checked"] = len(projects)
     for project in reversed(projects):
         title = project["title"]
-        if not re.search(r"для\\s+всех", title, re.IGNORECASE):
+        if "для всех" not in title.lower():
             continue
         text = (title + "\\n" + project["description"]).strip()
         keyword = find_keyword(text, SETTINGS.get("keywords", []))
