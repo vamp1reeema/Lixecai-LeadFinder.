@@ -250,7 +250,7 @@ async def scan_flru(http, conn, test_mode=False, seen_content=None):
         title = project["title"]
         if "для всех" not in title.lower():
             continue
-        text = (title + "\\n" + project["description"]).strip()
+        text = (title + " " + project["description"]).strip()
         keyword = find_keyword(text, SETTINGS.get("keywords", []))
         if not keyword:
             continue
