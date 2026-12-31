@@ -64,11 +64,15 @@ async def send_hourly_status(
     session, token, chat_id, source_count, hour_start,
     checked, matches, leads, errors
 ):
-    from datetime import datetime, timedelta
+    from datetime import datetime, timedelta, timezone
 
-    start = datetime.strptime(hour_start, "%Y-%m-%dT%H:00:00Z")
-    end = start + timedelta(hours=1)
-    period = f"{start:%H:%M}–{end:%H:%M} UTC"
+    utc_start = datetime.strptime(
+        hour_start, "%Y-%m-%dT%H:00:00Z"
+    ).replace(tzinfo=timezone.utc)
+    samara_tz = timezone(timedelta(hours=4))
+    start = utc_start.astimezone(samara_tz)
+    end = (utc_start + timedelta(hours=1)).astimezone(samara_tz)
+    period = f"{start:%H:%M}–{end:%H:%M} (Самара, UTC+4)"
     text = (
         "🟢 Обычное сканирование\n"
         "🟢 <b>Lixecai LeadFinder час завершен</b>\n"
