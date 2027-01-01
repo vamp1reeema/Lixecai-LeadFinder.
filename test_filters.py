@@ -44,7 +44,7 @@ class LeadFilterTests(unittest.TestCase):
         text = "Подборка заказов для дизайнеров на этой неделе: смотрите все заказы."
         self.assertEqual(
             lead_rejection_reason(text, IGNORE),
-            "реклама или агрегатор",
+            "подборка нескольких заказов, а не отдельная заявка",
         )
 
     def test_rejects_site_for_video_streaming(self):
@@ -372,7 +372,7 @@ class LeadFilterTests(unittest.TestCase):
         text = "Репост вакансии: ищем разработчика сайта в штат."
         self.assertEqual(
             lead_rejection_reason(text, IGNORE),
-            "подборка нескольких заказов, а не отдельная заявка",
+            "реклама или агрегатор",
         )
 
 
