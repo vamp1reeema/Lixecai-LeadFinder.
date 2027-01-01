@@ -33,6 +33,18 @@ VACANCY_PATTERNS = [
     r"\b(отправляйте|присылайте|направляйте)\s+(свое\s+)?(резюме|cv)\b",
 ]
 
+EDUCATION_PATTERNS = [
+    r"\\b(курсов\\w*|дипломн\\w*|лабораторн\\w*|учебн\\w+ работ\\w*|контрольн\\w+ работ\\w*)\\b",
+    r"\\b(решить|написать|выполнить)\\b.{0,50}\\b(домашн\\w+ задан\\w*|курсов\\w*|дипломн\\w*)\\b",
+]
+
+LOW_VALUE_PROMO_PATTERNS = [
+    r"\\b(обучение|курс|интенсив|вебинар)\\b.{0,100}\\b(заработ\\w*|професс\\w*|нейросет\\w*|фриланс\\w*)\\b",
+    r"\\b(заработай|зарабатывай|пассивн\\w+ доход|без опыта и вложений)\\b",
+    r"\\b(партнер\\w+ программ\\w*|реферальн\\w+ ссылк\\w*|приводи друзей)\\b",
+    r"\\b(продаю готов\\w+ сайт|готов\\w+ шаблон\\w+ сайт|сайт на продажу)\\b",
+]
+
 ROUNDUP_PATTERNS = [
     r"\b(подборка|дайджест|список)\s+(заказов|проектов|вакансий|заявок)\b",
     r"\bзаказы\s+в\s+категории\b",
@@ -160,6 +172,10 @@ def lead_rejection_reason(text, ignore_words):
         return f"стоп-слово: {ignored}"
     if _matches_any(normalized, ROUNDUP_PATTERNS):
         return "подборка нескольких заказов, а не отдельная заявка"
+    if _matches_any(normalized, EDUCATION_PATTERNS):
+        return "учебное задание, а не коммерческий заказ"
+    if _matches_any(normalized, LOW_VALUE_PROMO_PATTERNS):
+        return "инфопродукт, заработок или партнёрская реклама"
     if _matches_any(normalized, VACANCY_PATTERNS):
         return "вакансия или поиск сотрудника"
     if _matches_any(normalized, PROMO_PATTERNS):
