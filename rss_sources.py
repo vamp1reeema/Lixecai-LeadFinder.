@@ -5,7 +5,6 @@ import re
 import xml.etree.ElementTree as ET
 
 FEEDS = (
-    ("Freelancehunt", "https://freelancehunt.com/projects.rss"),
     ("eTXT", "https://www.etxt.ru/rss/tasks/"),
     ("Freelancer.com", "https://www.freelancer.com/rss.xml"),
     ("WordPress Jobs", "https://jobs.wordpress.net/feed/"),
