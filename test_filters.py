@@ -350,7 +350,7 @@ class LeadFilterTests(unittest.TestCase):
         text = "Приводи друзей по реферальной ссылке и получай доход."
         self.assertEqual(
             lead_rejection_reason(text, IGNORE),
-            "инфопродукт, заработок или партнёрская реклама",
+            "стоп-слово: реферал",
         )
 
     def test_rejects_ready_made_website_ad(self):
@@ -388,7 +388,7 @@ class LeadFilterTests(unittest.TestCase):
         text = "Репост вакансии: ищем разработчика сайта в штат."
         self.assertEqual(
             lead_rejection_reason(text, IGNORE),
-            "реклама или агрегатор",
+            "вакансия или поиск сотрудника",
         )
 
 
