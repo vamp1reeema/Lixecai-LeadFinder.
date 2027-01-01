@@ -325,6 +325,57 @@ class LeadFilterTests(unittest.TestCase):
         self.assertIsNone(lead_rejection_reason(text, IGNORE))
 
 
+    def test_rejects_coursework_request(self):
+        text = "Нужно написать курсовую работу по разработке сайта."
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "учебное задание, а не коммерческий заказ",
+        )
+
+    def test_rejects_homework_request(self):
+        text = "Кто выполнит домашнее задание по созданию Telegram-бота?"
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "учебное задание, а не коммерческий заказ",
+        )
+
+    def test_rejects_make_money_course_promo(self):
+        text = "Курс по нейросетям: научись зарабатывать на фрилансе без опыта."
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "инфопродукт, заработок или партнёрская реклама",
+        )
+
+    def test_rejects_referral_promo(self):
+        text = "Приводи друзей по реферальной ссылке и получай доход."
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "инфопродукт, заработок или партнёрская реклама",
+        )
+
+    def test_rejects_ready_made_website_ad(self):
+        text = "Продаю готовый сайт интернет-магазина, пишите в личку."
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "инфопродукт, заработок или партнёрская реклама",
+        )
+
+    def test_accepts_real_contractor_request(self):
+        text = "Ищем подрядчика: нужно разработать сайт компании, бюджет 30 000 рублей."
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
+    def test_accepts_bot_request_with_short_brief(self):
+        text = "Нужен бот для записи клиентов, подробности в личке."
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
+    def test_rejects_job_repost(self):
+        text = "Репост вакансии: ищем разработчика сайта в штат."
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "подборка нескольких заказов, а не отдельная заявка",
+        )
+
+
 class LeadRiskLabelTests(unittest.TestCase):
     def test_marks_payment_after_completion_without_rejecting(self):
         text = "Нужен сайт для ремонта, оплата по факту."
