@@ -368,6 +368,22 @@ class LeadFilterTests(unittest.TestCase):
         text = "Нужен бот для записи клиентов, подробности в личке."
         self.assertIsNone(lead_rejection_reason(text, IGNORE))
 
+    def test_accepts_short_website_request_with_details_in_dm(self):
+        text = "Нужен сайт для мастерской, подробности в личке."
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
+    def test_accepts_contractor_search_with_brief_in_dm(self):
+        text = "Ищу исполнителя для Telegram-бота, ТЗ отправлю в личные сообщения."
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
+    def test_accepts_question_about_taking_website_order(self):
+        text = "Кто возьмётся сделать сайт для небольшого кафе?"
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
+    def test_accepts_short_landing_request_with_budget_discussion_in_dm(self):
+        text = "Нужно сделать лендинг. Бюджет обсудим в личке."
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
     def test_rejects_job_repost(self):
         text = "Репост вакансии: ищем разработчика сайта в штат."
         self.assertEqual(
