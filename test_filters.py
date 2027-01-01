@@ -306,6 +306,25 @@ class LeadFilterTests(unittest.TestCase):
         self.assertIsNone(lead_rejection_reason(text, IGNORE))
 
 
+    def test_rejects_first_person_website_offer(self):
+        text = "Сделаю сайт под ключ, пишите в личку."
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "самореклама исполнителя",
+        )
+
+    def test_rejects_first_person_telegram_bot_offer(self):
+        text = "Разработаю Telegram-бота для бизнеса, обращайтесь."
+        self.assertEqual(
+            lead_rejection_reason(text, IGNORE),
+            "самореклама исполнителя",
+        )
+
+    def test_still_accepts_customer_request_to_create_website(self):
+        text = "Нужно сделать сайт под ключ для небольшой кофейни."
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
+
 class LeadRiskLabelTests(unittest.TestCase):
     def test_marks_payment_after_completion_without_rejecting(self):
         text = "Нужен сайт для ремонта, оплата по факту."
