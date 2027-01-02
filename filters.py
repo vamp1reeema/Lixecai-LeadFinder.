@@ -106,7 +106,8 @@ COMPLEX_SCOPE_PATTERNS = [
 # A request must be about the service we provide, not merely mention it
 # somewhere in a post about hiring a marketer or promoting another product.
 SERVICE_TERMS = (
-    r"\b(?:сайт\w*|лендинг\w*|веб[- ]?сайт\w*|"
+    r"\b(?:сайт\w*|лендинг\w*|веб[- ]?сайт\w*|интернет-магазин\w*|онлайн-магазин\w*|"
+    r"mini[- ]?app|мини[- ]?приложени\w*|веб[- ]?разработ\w*|"
     r"телеграм[- ]?бот\w*|telegram[- ]?бот\w*|бот\w*|"
     r"автоматизац\w*)\b"
 )
