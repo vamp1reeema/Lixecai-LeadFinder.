@@ -124,6 +124,11 @@ BUYER_INTENT_PATTERNS = [
     r"\b(нужно|необходимо)\s+(сделать|создать|разработать|сверстать)\b",
     r"\b(создать|сделать|разработать|сверстать|заказать)\s+(сайт|лендинг|телеграм[- ]?бот|telegram[- ]?бот|бот|автоматизац\w*)\b",
     r"\b(разработка|создание|верстка|доработка)\s+(сайта|лендинга|бота|автоматизац\w*)\b",
+    r"\b(заказ|проект|задача)\b.{0,80}\b(сайт\w*|лендинг\w*|бот\w*|автоматизац\w*)\b",
+    r"\b(сайт\w*|лендинг\w*|бот\w*|автоматизац\w*)\b.{0,80}\b(заказ|проект|задача)\b",
+    r"\b(требуется|требуются|ищем|ищу)\b.{0,90}\b(сайт\w*|лендинг\w*|бот\w*|автоматизац\w*|подрядчик\w*|исполнител\w*|разработчик\w*)\b",
+    r"\b(сайт\w*|лендинг\w*|бот\w*)\b.{0,80}\b(сделать|создать|разработать|доработать|сверстать)\b",
+    r"\b(нужен|нужна|нужно|нужны)\b.{0,60}\b(подрядчик\w*|исполнител\w*|программист\w*|веб[- ]?разработчик\w*)\b",
 ]
 
 
@@ -153,7 +158,7 @@ def _has_service_buyer_intent(text):
                         service_match.start() - intent_match.end(),
                         intent_match.start() - service_match.end(),
                     )
-                    if distance <= 50:
+                    if distance <= 90:
                         return True
     return False
 
@@ -184,10 +189,6 @@ def lead_rejection_reason(text, ignore_words):
     if _matches_any(normalized, SELF_PROMO_PATTERNS):
         return "самореклама исполнителя"
 
-    for pattern, reason in COMPLEX_SCOPE_PATTERNS:
-        if re.search(pattern, normalized, re.IGNORECASE):
-            return f"слишком сложный проект: {reason}"
-
     if not _has_service_buyer_intent(normalized):
         return "нет явного намерения заказать услугу"
     return None
@@ -212,6 +213,11 @@ def classify_lead_risks(text):
         normalized,
     ) or re.search(r"\b(тестовая страница|тестовое задание)\b", normalized):
         risks.append("⚠️ Бесплатное тестовое — уточнить условия")
+
+    for pattern, reason in COMPLEX_SCOPE_PATTERNS:
+        if re.search(pattern, normalized, re.IGNORECASE):
+            risks.append(f"⚠️ Сложный объём: {reason}")
+            break
 
     if re.search(
         r"\b(сайт|лендинг|разработ\w* сайта)\b.{0,100}\b("
