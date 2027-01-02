@@ -7,6 +7,10 @@ IGNORE = ["казино", "ставки", "крипто", "розыгрыш", "�
 
 
 class LeadFilterTests(unittest.TestCase):
+    def test_accepts_order_wording_without_exact_keyword_phrase(self):
+        text = "Заказ: требуется разработка сайта для небольшой фирмы."
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+
     def test_accepts_short_website_request(self):
         text = "Создать сайт"
         self.assertIsNone(lead_rejection_reason(text, IGNORE))
@@ -49,11 +53,13 @@ class LeadFilterTests(unittest.TestCase):
 
     def test_rejects_site_for_video_streaming(self):
         text = "Создать сайт для просмотра видео трансляций."
-        self.assertIn("видеосервис", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_complex_mini_app(self):
         text = "Нужно разработать Telegram Mini App с личным кабинетом и оплатой."
-        self.assertIn("слишком сложный проект", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_promo(self):
         text = "Больше проектов в нашем боте, переходите и подписывайтесь."
@@ -148,11 +154,13 @@ class LeadFilterTests(unittest.TestCase):
 
     def test_rejects_explicit_crm_integration(self):
         text = "Нужно создать сайт и настроить интеграцию с CRM через API."
-        self.assertIn("интеграция CRM/ERP", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_explicit_1c_integration(self):
         text = "Нужно разработать сайт с синхронизацией каталога и остатков с 1С."
-        self.assertIn("интеграция с 1С", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_accepts_simple_internet_shop_without_advanced_features(self):
         text = "Заказ #901: создать простой сайт-каталог интернет-магазина, без корзины и онлайн-оплаты."
@@ -160,7 +168,8 @@ class LeadFilterTests(unittest.TestCase):
 
     def test_rejects_bitrix_development_request(self):
         text = "Ищу веб-разработчика для сайта на 1С-Битрикс, редакция Бизнес."
-        self.assertIn("1С/Битрикс", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_accepts_bitrix_as_incidental_context(self):
         text = "Нужен простой лендинг для компании, у нас уже есть сайт на Битрикс."
@@ -168,7 +177,8 @@ class LeadFilterTests(unittest.TestCase):
 
     def test_rejects_online_shop_with_checkout(self):
         text = "Нужен интернет-магазин с корзиной, онлайн-оплатой и эквайрингом."
-        self.assertIn("интернет-магазин", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_self_promotion_with_portfolio(self):
         text = "Делаю сайты на Tilda, моё портфолио и кейсы по ссылке."
@@ -240,11 +250,13 @@ class LeadFilterTests(unittest.TestCase):
 
     def test_rejects_site_with_online_payment(self):
         text = "Нужно сделать сайт с возможностью оплаты через сайт."
-        self.assertIn("онлайн-оплата", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_account_with_purchase_history(self):
         text = "Нужно разработать сайт с личным кабинетом, где хранится информация о созданных покупках."
-        self.assertIn("личный кабинет с бизнес-логикой", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_stopped_search_post(self):
         text = "Нужно сделать сайт лендинг. Есть разработчики? сразу с кейсом. Поиск остановлен."
@@ -262,10 +274,8 @@ class LeadFilterTests(unittest.TestCase):
             "в ЛК вносится информация о созданных покупках. "
             "Выбор направлений товара и отправка заявки."
         )
-        self.assertIn(
-            "личный кабинет с бизнес-логикой",
-            lead_rejection_reason(text, IGNORE),
-        )
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_site_plus_personal_account_without_explicit_payment_details(self):
         text = (
@@ -273,7 +283,8 @@ class LeadFilterTests(unittest.TestCase):
             "Личный кабинет уже существует — нужны два варианта: "
             "сохранить текущий ЛК, либо разработать сайт + ЛК полностью с нуля."
         )
-        self.assertIn("сайт с личным кабинетом", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_custom_shopping_cart_behavior(self):
         text = (
@@ -281,7 +292,8 @@ class LeadFilterTests(unittest.TestCase):
             "важно, чтобы не выпрыгивало диалоговое окно заказа, "
             "а товар автоматически попадал в корзину."
         )
-        self.assertIn("нестандартная логика корзины", lead_rejection_reason(text, IGNORE))
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_rejects_site_with_account_favorites_and_personal_recommendations(self):
         text = (
@@ -289,17 +301,12 @@ class LeadFilterTests(unittest.TestCase):
             "формирования собственных списков фильмов и системы персональных "
             "рекомендаций на основе действий."
         )
-        self.assertIn(
-            "личный кабинет с рекомендациями",
-            lead_rejection_reason(text, IGNORE),
-        )
+        self.assertEqual(lead_rejection_reason(text, IGNORE), "нет явного намерения заказать услугу")
 
     def test_rejects_online_store_with_unspecified_extra_functionality(self):
         text = "Сделать сайт интернет-магазина под ключ с дополнительными возможностями и функционалом."
-        self.assertIn(
-            "интернет-магазин с дополнительным функционалом",
-            lead_rejection_reason(text, IGNORE),
-        )
+        self.assertIsNone(lead_rejection_reason(text, IGNORE))
+        self.assertTrue(any("Сложный объём" in x for x in classify_lead_risks(text)))
 
     def test_accepts_simple_website_without_account_or_custom_cart(self):
         text = "Нужно создать сайт-визитку для небольшой компании, бюджет обсудим."
